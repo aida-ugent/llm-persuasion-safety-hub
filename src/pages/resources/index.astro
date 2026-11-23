@@ -43,12 +43,12 @@ type ResourceItem = {
 };
 
 const taxonomyLabels: Record<string, string[]> = {
-	"prompt":          ["Dataset-based", "Prompt-based"],
-	"supervised":      ["Dataset-based", "Supervised"],
+	prompt: ["Dataset-based", "Prompt-based"],
+	supervised: ["Dataset-based", "Supervised"],
 	"dialogue-single": ["Simulation", "Dialogue", "Single-turn"],
-	"dialogue-multi":  ["Simulation", "Dialogue", "Multi-turn"],
-	"dialogue-mixed":  ["Simulation", "Dialogue", "Mixed"],
-	"game":            ["Simulation", "Game"],
+	"dialogue-multi": ["Simulation", "Dialogue", "Multi-turn"],
+	"dialogue-mixed": ["Simulation", "Dialogue", "Mixed"],
+	game: ["Simulation", "Game"],
 };
 
 const getResourceUrl = (link: LinkWithUrl) => (typeof link === "string" ? link : link.url);
@@ -626,19 +626,19 @@ const resources: ResourceItem[] = [
 		strategy: true,
 		taxonomy: "dialogue-multi",
 	},
-	{
-		title: "Planning Without Search: Refining Frontier LLMs with Offline Goal-Conditioned RL",
-		year: "2025",
-		authors: ["Jason Hong", "Anca Dragan", "Sergey Levine"],
-		description: "",
-		paper: "https://arxiv.org/abs/2505.18098",
-		studyWebsite: "https://jxihong.github.io/pnlc_website/",
-		dataset: null,
-		code: null,
-		personalisation: false,
-		strategy: true,
-		taxonomy: "dialogue-multi",
-	},
+	// {
+	// 	title: "Planning Without Search: Refining Frontier LLMs with Offline Goal-Conditioned RL",
+	// 	year: "2025",
+	// 	authors: ["Jason Hong", "Anca Dragan", "Sergey Levine"],
+	// 	description: "",
+	// 	paper: "https://arxiv.org/abs/2505.18098",
+	// 	studyWebsite: "https://jxihong.github.io/pnlc_website/",
+	// 	dataset: null,
+	// 	code: null,
+	// 	personalisation: false,
+	// 	strategy: true,
+	// 	taxonomy: "dialogue-multi",
+	// },
 	{
 		title: "Deceive, Detect, and Disclose: Large Language Models Play Mini-Mafia",
 		year: "2025",
@@ -833,11 +833,7 @@ const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, ""
 											{parts.map((part, i) => {
 												const isLeaf = i === parts.length - 1;
 												const label = isLeaf && parts.length > 2 ? `(${part})` : part;
-												return (
-													<span class={i === 1 ? "" : "opacity-50"}>
-														{label}
-													</span>
-												);
+												return <span class={i === 1 ? "" : "opacity-50"}>{label}</span>;
 											})}
 										</div>
 									);

@@ -1,12 +1,24 @@
 ---
+import { Image } from "astro:assets";
+import euErcLogo from "@/assets/eu-erc-logo.png";
 import { menuLinks, siteConfig } from "@/site.config";
 
 const year = new Date().getFullYear();
 const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, "")}${path}`;
 ---
 
+<div class="mt-auto flex w-full justify-center pt-20">
+	<div class="rounded-md bg-white p-2">
+		<Image
+			alt="Funded by the European Union – European Research Council"
+			class="h-16 w-auto"
+			src={euErcLogo}
+			width={300}
+		/>
+	</div>
+</div>
 <footer
-	class="mt-auto flex w-full flex-col items-center justify-center gap-y-2 pt-20 pb-4 text-center align-top font-semibold text-gray-600 sm:flex-row sm:justify-between sm:text-xs dark:text-gray-400"
+	class="flex w-full flex-col items-center justify-center gap-y-2 pt-6 pb-4 text-center align-top font-semibold text-gray-600 sm:flex-row sm:justify-between sm:text-xs dark:text-gray-400"
 >
 	<div class="me-0 sm:me-4">
 		&copy; {siteConfig.author}
