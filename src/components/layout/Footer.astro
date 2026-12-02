@@ -1,9 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import euErcLogo from "@/assets/eu-erc-logo.png";
-import { menuLinks, siteConfig } from "@/site.config";
+import { menuLinks } from "@/site.config";
 
-const year = new Date().getFullYear();
 const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, "")}${path}`;
 ---
 
@@ -20,12 +19,7 @@ const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, ""
 <footer
 	class="flex w-full flex-col items-center justify-center gap-y-2 pt-6 pb-4 text-center align-top font-semibold text-gray-600 sm:flex-row sm:justify-between sm:text-xs dark:text-gray-400"
 >
-	<div class="me-0 sm:me-4">
-		&copy; {siteConfig.author}
-		{year}
-		<!-- {year}<span class="inline-block"></span> -->
-		<!-- &nbsp;🚀&nbsp;{siteConfig.title}</span> -->
-	</div>
+	<div class="me-0 sm:me-4">AIDA, IDLab, Ghent University</div>
 	<nav
 		aria-labelledby="footer_links"
 		class="flex gap-x-2 sm:gap-x-0 sm:divide-x sm:divide-gray-500"

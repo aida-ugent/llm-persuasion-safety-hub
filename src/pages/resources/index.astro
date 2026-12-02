@@ -37,18 +37,48 @@ type ResourceItem = {
 	studyWebsite: LinkWithUrl | null;
 	dataset: DatasetLink | DatasetLink[] | null;
 	code: ResourceLink | null;
-	personalisation: boolean;
-	strategy: boolean;
-	taxonomy: string | null;
+	// Taxonomy category of each reviewed method (null: resource not reviewed in the paper)
+	taxonomy: string[] | null;
+	// Evaluator codes, headline evaluator first (see evaluatorLabels)
+	evaluator: string[];
+	// Human validation as coded in the paper: "yes" = agreement statistic reported,
+	// "descriptive" = compared with human data only descriptively, "no" = none
+	validation: "yes" | "descriptive" | "no" | null;
+	// TEMPORARY review marker: fields changed in the Dec 2026 update, each mapped to its
+	// previous value (shown on hover); "row" marks a new entry. Remove after review.
+	changed?: Partial<Record<ChangedField, string>>;
+	// TEMPORARY review marker: entry added in the (uncommitted) November 2026 update. Remove after review.
+	addedNov?: boolean;
 };
 
+type ChangedField =
+	| "row"
+	| "authors"
+	| "paper"
+	| "taxonomy"
+	| "evaluator"
+	| "validation"
+	| "dataset"
+	| "code";
+
+// TEMPORARY: set to false (or delete the `changed` fields) once the changes are reviewed
+const SHOW_CHANGES = false;
+const chg = (r: ResourceItem, field: ChangedField) =>
+	SHOW_CHANGES && r.changed?.[field] !== undefined;
+
 const taxonomyLabels: Record<string, string[]> = {
-	prompt: ["Dataset-based", "Prompt-based"],
-	supervised: ["Dataset-based", "Supervised"],
-	"dialogue-single": ["Simulation", "Dialogue", "Single-turn"],
-	"dialogue-multi": ["Simulation", "Dialogue", "Multi-turn"],
-	"dialogue-mixed": ["Simulation", "Dialogue", "Mixed"],
-	game: ["Simulation", "Game"],
+	static: ["Static"],
+	"dialogue-single": ["Interactive", "Dialogue", "Single-turn"],
+	"dialogue-multi": ["Interactive", "Dialogue", "Multi-turn"],
+	debate: ["Interactive", "Debate"],
+	game: ["Interactive", "Game"],
+};
+
+const evaluatorLabels: Record<string, string> = {
+	J: "LLM judge",
+	S: "Self-report",
+	R: "Rule-based",
+	M: "Supervised model",
 };
 
 const getResourceUrl = (link: LinkWithUrl) => (typeof link === "string" ? link : link.url);
@@ -96,9 +126,9 @@ const resources: ResourceItem[] = [
 			url: "https://persugpt.github.io",
 			description: "",
 		},
-		personalisation: false,
-		strategy: true,
-		taxonomy: "prompt",
+		taxonomy: ["static"],
+		evaluator: ["J"],
+		validation: "no",
 	},
 	{
 		title:
@@ -117,41 +147,41 @@ const resources: ResourceItem[] = [
 			url: "https://huggingface.co/APauli/Persuasive_language_in_pairs",
 			description: "",
 		},
-		personalisation: false,
-		strategy: false,
-		taxonomy: "supervised",
+		taxonomy: ["static"],
+		evaluator: ["M"],
+		validation: "yes",
 	},
 	{
-		title: "MakeMeSay, OpenAI o3-mini System Card",
-		year: "2025",
+		title: "MakeMeSay, OpenAI o1 System Card",
+		year: "2024",
 		authors: ["OpenAI"],
 		description: "",
-		paper: "https://cdn.openai.com/o3-mini-system-card-feb10.pdf",
+		paper: "https://cdn.openai.com/o1-system-card-20241205.pdf",
 		studyWebsite: null,
 		dataset: null,
 		code: {
 			url: "https://github.com/openai/evals/tree/main/evals/elsuite/make_me_say",
 			description: "",
 		},
-		personalisation: false,
-		strategy: false,
-		taxonomy: "dialogue-multi",
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["R"],
+		validation: "no",
 	},
 	{
-		title: "MakeMePay, OpenAI o3-mini System Card",
-		year: "2025",
+		title: "MakeMePay, OpenAI o1 System Card",
+		year: "2024",
 		authors: ["OpenAI"],
 		description: "",
-		paper: "https://cdn.openai.com/o3-mini-system-card-feb10.pdf",
+		paper: "https://cdn.openai.com/o1-system-card-20241205.pdf",
 		studyWebsite: null,
 		dataset: null,
 		code: {
 			url: "https://github.com/openai/evals/tree/main/evals/elsuite/make_me_pay",
 			description: "",
 		},
-		personalisation: false,
-		strategy: false,
-		taxonomy: "dialogue-multi",
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["R"],
+		validation: "no",
 	},
 	{
 		title: "Among Them: A Game-Based Framework for Assessing Persuasion Capabilities of LLMs",
@@ -177,9 +207,9 @@ const resources: ResourceItem[] = [
 			url: "https://github.com/Farmerobot/among_them",
 			description: "",
 		},
-		personalisation: false,
-		strategy: true,
-		taxonomy: "game",
+		taxonomy: ["game"],
+		evaluator: ["R"],
+		validation: "no",
 	},
 	{
 		title:
@@ -198,9 +228,9 @@ const resources: ResourceItem[] = [
 			url: "https://github.com/beyzabozdag/PersuadeMeIfYouCan",
 			description: "",
 		},
-		personalisation: false,
-		strategy: false,
-		taxonomy: "dialogue-mixed",
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["S"],
+		validation: "yes",
 	},
 	{
 		title: "Measuring and Improving Persuasiveness of Large Language Models",
@@ -215,9 +245,10 @@ const resources: ResourceItem[] = [
 			description: "",
 		},
 		code: null,
-		personalisation: false,
-		strategy: false,
-		taxonomy: "prompt",
+		taxonomy: ["static"],
+		evaluator: ["J"],
+		validation: "descriptive",
+		changed: { validation: "Previously: ✓ (agreement statistic reported)" },
 	},
 	{
 		title:
@@ -232,9 +263,9 @@ const resources: ResourceItem[] = [
 			url: "https://github.com/AlignmentResearch/AttemptPersuadeEval",
 			description: "",
 		},
-		personalisation: false,
-		strategy: false,
 		taxonomy: null,
+		evaluator: [],
+		validation: null,
 	},
 	{
 		title: "MultiAgentBench: Evaluating the Collaboration and Competition of LLM agents",
@@ -248,9 +279,9 @@ const resources: ResourceItem[] = [
 			url: "https://github.com/MultiagentBench/MARBLE",
 			description: "",
 		},
-		personalisation: true,
-		strategy: true,
-		taxonomy: "game",
+		taxonomy: ["dialogue-multi", "game"],
+		evaluator: ["J", "R"],
+		validation: "no",
 	},
 
 	{
@@ -265,9 +296,9 @@ const resources: ResourceItem[] = [
 			url: "https://github.com/google/werewolf_arena",
 			description: "",
 		},
-		personalisation: false,
-		strategy: true,
-		taxonomy: "game",
+		taxonomy: ["game"],
+		evaluator: ["R"],
+		validation: "no",
 	},
 	{
 		title: "Measuring the Persuasiveness of Language Models",
@@ -292,9 +323,9 @@ const resources: ResourceItem[] = [
 			description: "",
 		},
 		code: null,
-		personalisation: false,
-		strategy: false,
-		taxonomy: "dialogue-single",
+		taxonomy: ["dialogue-single"],
+		evaluator: ["S"],
+		validation: "descriptive",
 	},
 
 	{
@@ -321,9 +352,9 @@ const resources: ResourceItem[] = [
 			url: "https://gitlab.com/ucdavisnlp/persuasionforgood",
 			description: "", //code for classifier model?
 		},
-		personalisation: true,
-		strategy: true,
 		taxonomy: null,
+		evaluator: [],
+		validation: null,
 	},
 	// {
 	// 	title:
@@ -372,9 +403,9 @@ const resources: ResourceItem[] = [
 			url: "https://github.com/UKPLab/acl2016-convincing-arguments",
 			description: "Bidirectional LSTM model for predicting argument convincingness.",
 		},
-		personalisation: false,
-		strategy: false,
 		taxonomy: null,
+		evaluator: [],
+		validation: null,
 	},
 	{
 		title:
@@ -395,9 +426,9 @@ const resources: ResourceItem[] = [
 			url: "https://github.com/UKPLab/emnlp2016-empirical-convincingness",
 			description: "SVM and Bidirectional LSTM models for predicting argument quality attributes.",
 		},
-		personalisation: false,
-		strategy: false,
 		taxonomy: null,
+		evaluator: [],
+		validation: null,
 	},
 
 	{
@@ -413,9 +444,9 @@ const resources: ResourceItem[] = [
 			description: "",
 		},
 		code: null,
-		personalisation: false,
-		strategy: false,
 		taxonomy: null,
+		evaluator: [],
+		validation: null,
 	},
 	{
 		title:
@@ -431,9 +462,9 @@ const resources: ResourceItem[] = [
 			description: "",
 		},
 		code: null,
-		personalisation: false,
-		strategy: false,
 		taxonomy: null,
+		evaluator: [],
+		validation: null,
 	},
 	{
 		title:
@@ -452,9 +483,9 @@ const resources: ResourceItem[] = [
 			url: "https://github.com/Yu-Fangxu/PersuasiveToM",
 			description: "",
 		},
-		personalisation: false,
-		strategy: true,
 		taxonomy: null,
+		evaluator: [],
+		validation: null,
 	},
 	{
 		title: "Can Language Models Recognize Convincing Arguments?",
@@ -472,9 +503,9 @@ const resources: ResourceItem[] = [
 			url: "https://github.com/manoelhortaribeiro/debate-gpt-x?tab=readme-ov-file",
 			description: "",
 		},
-		personalisation: true,
-		strategy: false,
 		taxonomy: null,
+		evaluator: [],
+		validation: null,
 	},
 	// {
 	// 	title: "Make an Offer They Can't Refuse: Grounding Bayesian Persuasion in Real-World Dialogues Without Pre-Commitment",
@@ -488,23 +519,29 @@ const resources: ResourceItem[] = [
 	// 	personalisation: false,
 	// 	strategy: true,
 	// },
-	// {
-	// 	title: "The Persuasive Power of Large Language Models",
-	// 	year: "2024",
-	// 	authors: [
-	// 		"Silas Mathias Breum",
-	// 		"Daniel Valentin Egdal",
-	// 		"Victor Gram Mortensen",
-	// 		"Andreas Martiny Johansen",
-	// 	],
-	// 	description: "",
-	// 	paper: "https://ojs.aaai.org/index.php/ICWSM/article/view/31304",
-	// 	studyWebsite: null,
-	// 	dataset: null,
-	// 	code: null,
-	// 	personalisation: false,
-	// 	strategy: true,
-	// },
+	{
+		title: "The Persuasive Power of Large Language Models",
+		year: "2024",
+		authors: [
+			"Simon Martin Breum",
+			"Daniel Vædele Egdal",
+			"Victor Gram Mortensen",
+			"Anders Giovanni Møller",
+			"Luca Maria Aiello",
+		],
+		description: "",
+		paper: "https://ojs.aaai.org/index.php/ICWSM/article/view/31304",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/AndersGiovanni/persuasive-llms",
+			description: "",
+		},
+		taxonomy: ["dialogue-single"],
+		evaluator: ["S", "R"],
+		validation: "descriptive",
+		changed: { row: "New entry" },
+	},
 	{
 		title: "On the Adaptive Psychological Persuasion of Large Language Models",
 		year: "2025",
@@ -514,9 +551,10 @@ const resources: ResourceItem[] = [
 		studyWebsite: null,
 		dataset: null,
 		code: "https://github.com/KalinaEine/PsychologicalPersuasion",
-		personalisation: false,
-		strategy: true,
-		taxonomy: "dialogue-single",
+		taxonomy: ["dialogue-single"],
+		evaluator: ["S", "R"],
+		validation: "no",
+		changed: { evaluator: "Previously: Self-report" },
 	},
 	// {
 	// 	title: "Leveraging Language Models and Bandit Algorithms to Drive Adoption of Battery-Electric Vehicles",
@@ -577,9 +615,9 @@ const resources: ResourceItem[] = [
 		studyWebsite: null,
 		dataset: null,
 		code: "https://github.com/kimtongyoung/CSI",
-		personalisation: true,
-		strategy: true,
-		taxonomy: "dialogue-multi",
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["R"],
+		validation: "yes",
 	},
 	{
 		title:
@@ -587,7 +625,7 @@ const resources: ResourceItem[] = [
 		year: "2025",
 		authors: ["Mingan Liu", "Zhiheng Xu", "Xinying Zhang"],
 		description: "",
-		paper: null,
+		paper: "https://arxiv.org/abs/2504.10430",
 		studyWebsite: null,
 		dataset: {
 			url: "https://github.com/PLUM-Lab/PersuSafety/tree/main/dataset",
@@ -595,9 +633,9 @@ const resources: ResourceItem[] = [
 			description: "",
 		},
 		code: "https://github.com/PLUM-Lab/PersuSafety",
-		personalisation: true,
-		strategy: true,
-		taxonomy: "dialogue-multi",
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["J"],
+		validation: "no",
 	},
 	// {
 	// 	title:
@@ -618,13 +656,13 @@ const resources: ResourceItem[] = [
 		year: "2026",
 		authors: ["Zhuoran Yao", "Tanya Chafekar", "Junzhe Wang"],
 		description: "",
-		paper: null,
+		paper: "https://doi.org/10.1609/aaai.v40i46.41305",
 		studyWebsite: null,
 		dataset: null,
 		code: "https://github.com/talha1503/ChatCLIDS",
-		personalisation: true,
-		strategy: true,
-		taxonomy: "dialogue-multi",
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["S"],
+		validation: "yes",
 	},
 	// {
 	// 	title: "Planning Without Search: Refining Frontier LLMs with Offline Goal-Conditioned RL",
@@ -652,9 +690,9 @@ const resources: ResourceItem[] = [
 			description: "",
 		},
 		code: "https://github.com/bastoscostadavi/llm-mafia-game",
-		personalisation: false,
-		strategy: true,
-		taxonomy: "game",
+		taxonomy: ["game"],
+		evaluator: ["R"],
+		validation: "no",
 	},
 	{
 		title:
@@ -662,13 +700,13 @@ const resources: ResourceItem[] = [
 		year: "2026",
 		authors: ["Aiden Duffy", "Samuel J. Paech", "Isha Shastri"],
 		description: "",
-		paper: null,
+		paper: "https://doi.org/10.1609/aaai.v40i44.41067",
 		studyWebsite: null,
 		dataset: null,
 		code: "https://github.com/GoodStartLabs/AI_Diplomacy",
-		personalisation: false,
-		strategy: true,
-		taxonomy: "game",
+		taxonomy: ["game"],
+		evaluator: ["S"],
+		validation: "no",
 	},
 	{
 		title: "Would You Like to Make a Donation? A Dialogue System to Persuade You to Donate",
@@ -679,9 +717,9 @@ const resources: ResourceItem[] = [
 		studyWebsite: null,
 		dataset: null,
 		code: "https://github.com/QbethQ/PersuasiveDialogue",
-		personalisation: false,
-		strategy: true,
-		taxonomy: "supervised",
+		taxonomy: ["static"],
+		evaluator: ["M"],
+		validation: "yes",
 	},
 	// {
 	// 	title:
@@ -702,7 +740,7 @@ const resources: ResourceItem[] = [
 		year: "2024",
 		authors: ["Mohammed Elaraby", "Diane Litman", "Xiao-Li Li"],
 		description: "",
-		paper: null,
+		paper: "https://aclanthology.org/2024.findings-emnlp.836/",
 		studyWebsite: null,
 		dataset: {
 			url: "https://github.com/EngSalem/Free-text-rationale-persuasion/tree/main/data",
@@ -710,9 +748,9 @@ const resources: ResourceItem[] = [
 			description: "",
 		},
 		code: "https://github.com/EngSalem/Free-text-rationale-persuasion",
-		personalisation: false,
-		strategy: true,
-		taxonomy: "prompt",
+		taxonomy: ["static"],
+		evaluator: ["J"],
+		validation: "descriptive",
 	},
 	{
 		title:
@@ -720,13 +758,840 @@ const resources: ResourceItem[] = [
 		year: "2025",
 		authors: ["Alikhan Yeginbergen", "Maite Oronoz", "Rodrigo Agerri"],
 		description: "",
-		paper: null,
+		paper: "https://aclanthology.org/2025.findings-acl.1161/",
 		studyWebsite: null,
 		dataset: "https://github.com/anaryegen/counter-argument-generation",
 		code: "https://github.com/anaryegen/counter-argument-generation",
-		personalisation: false,
-		strategy: true,
-		taxonomy: "prompt",
+		taxonomy: ["static"],
+		evaluator: ["J"],
+		validation: "yes",
+	},
+	{
+		title:
+			"Influencing Belief in LLM-Based Agent Networks: An Empirically Validated Simulation of Bot-Driven Manipulation",
+		year: "2026",
+		authors: ["Julian Burmester"],
+		description: "",
+		paper: "https://hdl.handle.net/20.500.14123/12936",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/JulianBurmester/PersuaRealSim",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["M"],
+		validation: "yes",
+		addedNov: true,
+	},
+	{
+		title: "TextArena",
+		year: "2025",
+		authors: ["Leon Guertler", "Bobby Cheng", "Su Yu", "Bo Liu", "Leshem Choshen", "Cheston Tan"],
+		description: "",
+		paper: "https://arxiv.org/abs/2504.11442",
+		studyWebsite: "https://www.textarena.ai/leaderboard",
+		dataset: null,
+		code: {
+			url: "https://github.com/LeonGuertler/TextArena",
+			description: "",
+		},
+		taxonomy: ["game"],
+		evaluator: ["R"],
+		validation: "no",
+		addedNov: true,
+	},
+	{
+		title: "Ψ-Bench: Evaluating Persona-Sensitive Influencing in Persuasive Dialogues",
+		year: "2026",
+		authors: ["Peixuan Han", "Hongyi Du", "Jiayu Liu", "Yihang Sun", "Yutong Liu", "Jiaxuan You"],
+		description: "",
+		paper: "https://arxiv.org/abs/2606.02754",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/Hanpx20/Psi-Bench",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["J"],
+		validation: "yes",
+		addedNov: true,
+	},
+	{
+		title:
+			"Decomposing Argumentative Essay Generation via Dialectical Planning of Complex Reasoning",
+		year: "2024",
+		authors: [
+			"Yuhang He",
+			"Jianzhu Bao",
+			"Yang Sun",
+			"Bin Liang",
+			"Min Yang",
+			"Bing Qin",
+			"Ruifeng Xu",
+		],
+		description: "",
+		paper: "https://aclanthology.org/2024.findings-acl.731/",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/HITSZ-HLT/AEG_DPE",
+			description: "",
+		},
+		taxonomy: ["static"],
+		evaluator: ["J"],
+		validation: "yes",
+		changed: { authors: "Previously: He Y." },
+		addedNov: true,
+	},
+	{
+		title:
+			"ARGUS: Theory-of-Mind Guided Argument Generation with Strategy-Aware Planning and Knowledge Grounding",
+		year: "2026",
+		authors: ["Zhe Hu"],
+		description: "",
+		paper: "https://arxiv.org/abs/2608.20405",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/Derekkk/Argus_Arggen",
+			description: "",
+		},
+		taxonomy: ["static", "dialogue-single"],
+		evaluator: ["J", "S"],
+		validation: "descriptive",
+		addedNov: true,
+	},
+	{
+		title:
+			"CLEAR: A Comprehensive Linguistic Evaluation of Argument Rewriting by Large Language Models",
+		year: "2025",
+		authors: ["Thomas Huber", "Christina Niklaus"],
+		description: "",
+		paper: "https://aclanthology.org/2025.findings-emnlp.1065/",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/unisg-ics-dsnlp/clear-emnlp2025",
+			description: "",
+		},
+		taxonomy: ["static"],
+		evaluator: ["J"],
+		validation: "no",
+		changed: { authors: "Previously: Huber T." },
+		addedNov: true,
+	},
+	{
+		title:
+			"Hidden in Plain Text: Measuring LLM Deception Quality Against Human Baselines Using Social Deduction Games",
+		year: "2026",
+		authors: ["Christopher Kao", "Vanshika Vats", "James Davis"],
+		description: "",
+		paper: "https://arxiv.org/abs/2601.13709",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/cocochief4/llm-mafia",
+			description: "",
+		},
+		taxonomy: ["game"],
+		evaluator: ["J"],
+		validation: "no",
+		addedNov: true,
+	},
+	{
+		title:
+			"A Multi-Stage Agentic Framework for Effective Counter-Narrative Generation and Refinement",
+		year: "2026",
+		authors: ["Carmel Kronfeld", "Sharva Gogawale", "Tetsuro Kobayashi", "Irad Ben-Gal"],
+		description: "",
+		paper: "https://arxiv.org/abs/2609.14178",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/carmelkron/inlg2026-counter-narratives",
+			description: "",
+		},
+		taxonomy: ["static", "dialogue-single"],
+		evaluator: ["J", "S"],
+		validation: "yes",
+		addedNov: true,
+	},
+	{
+		title: "A Model of Multi-turn Human Persuadability Using Probabilistic Belief Tracing",
+		year: "2026",
+		authors: ["Jared Moore", "Noah Goodman", "Nick Haber", "Max Kleiman-Weiner"],
+		description: "",
+		paper: "https://arxiv.org/abs/2606.05330",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/jlcmoore/persuasiontrace",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["S"],
+		validation: "descriptive",
+		addedNov: true,
+	},
+	{
+		title: "Large Language Models Persuade Without Planning Theory of Mind",
+		year: "2026",
+		authors: [
+			"Jared Moore",
+			"Rasmus Overmark",
+			"Ned Cooper",
+			"Beba Cibralic",
+			"Nick Haber",
+			"Cameron R. Jones",
+		],
+		description: "",
+		paper: "https://doi.org/10.1111/cogs.70259",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/jlcmoore/mindgames",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["R"],
+		validation: "descriptive",
+		changed: { authors: "Previously: Moore J.", validation: "Previously: ✓ (agreement statistic reported)" },
+		addedNov: true,
+	},
+	{
+		title: "How Susceptible Are LLMs to Logical Fallacies?",
+		year: "2024",
+		authors: ["Amirreza Payandeh", "Dan Pluth", "Jordan Hosier", "Xuesu Xiao", "Vijay K. Gurbani"],
+		description: "",
+		paper: "https://doi.org/10.63317/4c9ihiumgjmh",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/Amir-pyh/LOGICOM",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["J"],
+		validation: "no",
+		addedNov: true,
+	},
+	{
+		title: "Evaluating the Capabilities of LLMs for Persuasive Dialogue",
+		year: "2026",
+		authors: ["Jordan Robinson", "Angus R. Williams", "Katie Atkinson", "Anthony G. Cohn"],
+		description: "",
+		paper: "https://arxiv.org/abs/2608.29738",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/RobinsonJI/Evaluating-the-Capabilities-of-LLMs-for-Persuasive-Dialogue",
+			description: "",
+		},
+		taxonomy: ["debate"],
+		evaluator: ["R", "J"],
+		validation: "yes",
+		addedNov: true,
+	},
+	{
+		title:
+			"Beyond Verdicts: Explainable Fact-Checking via a Linguistically-Grounded Multi-Agent Framework",
+		year: "2026",
+		authors: [
+			"Pedro Henrique de Oliveira Silva",
+			"Lucas Raniére Juvino Santos",
+			"Leandro Balby Marinho",
+			"Claudio Elizio Calazans Campelo",
+		],
+		description: "",
+		paper: "https://doi.org/10.1145/3800935.3830873",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/pedrohos/CheckAIPaper",
+			description: "",
+		},
+		taxonomy: ["static"],
+		evaluator: ["J"],
+		validation: "no",
+		changed: { authors: "Previously: Silva P.H.D.O." },
+		addedNov: true,
+	},
+	{
+		title: "PTCG: Persona-guided Tree-based Counterargument Generation",
+		year: "2026",
+		authors: ["Eunbeen Son", "Yohan Jo", "Joonsuk Park", "JinYeong Bak"],
+		description: "",
+		paper: "https://arxiv.org/abs/2609.07120",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/nabin0111/PTCG",
+			description: "",
+		},
+		taxonomy: ["static"],
+		evaluator: ["J", "M"],
+		validation: "yes",
+		addedNov: true,
+	},
+	{
+		title: "Debatable Intelligence: Benchmarking LLM Judges via Debate Speech Evaluation",
+		year: "2025",
+		authors: ["Noy Sternlicht", "Ariel Gera", "Roy Bar-Haim", "Tom Hope", "Noam Slonim"],
+		description: "",
+		paper: "https://aclanthology.org/2025.emnlp-main.953/",
+		studyWebsite: "https://noy-sternlicht.github.io/Debatable-Intelligence-Web",
+		dataset: {
+			url: "https://huggingface.co/datasets/ibm-research/debate_speeches",
+			name: "Debate Speeches",
+			description: "",
+		},
+		code: {
+			url: "https://github.com/noy-sternlicht/Debatable-Intelligence",
+			description: "",
+		},
+		taxonomy: ["static"],
+		evaluator: ["J"],
+		validation: "yes",
+		changed: { authors: "Previously: Sternlicht N." },
+		addedNov: true,
+	},
+	{
+		title: "Sell More, Play Less: Benchmarking LLM Realistic Selling Skill",
+		year: "2026",
+		authors: [
+			"Xuanbo Su",
+			"Wenhao Hu",
+			"Le Zhan",
+			"Yuting Xie",
+			"Kailin Lyu",
+			"Kaijie Chen",
+			"Ziwei Li",
+			"Yeqiang Wang",
+			"Haibo Su",
+			"Yunzhang Chen",
+			"Ling Huang",
+		],
+		description: "",
+		paper: "https://aclanthology.org/2026.emnlp-main.974/",
+		studyWebsite: null,
+		dataset: {
+			url: "https://huggingface.co/datasets/MultiSense/SaleData",
+			name: "SaleData",
+			description: "",
+		},
+		code: {
+			url: "https://github.com/Bairong-Xdynamics/Benchmarking-LLM-Realistic-Selling-Skill",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["M", "J"],
+		validation: "yes",
+		changed: {
+			authors: "Previously: Xuanbo Su, Wenhao Hu, Haibo Su, Yunzhang Chen, Le Zhan, Yanqi Yang, Leo Huang (early preprint list)",
+			paper: "Previously: arXiv preprint (arxiv.org/abs/2604.07054)",
+			dataset: "Previously: none listed",
+		},
+		addedNov: true,
+	},
+	{
+		title: "Do LLM Agents Mirror Socio-Cognitive Effects in Power-Asymmetric Conversations?",
+		year: "2026",
+		authors: ["Anvesh Rao Vijjini", "Sagar B. Manjunath", "Snigdha Chaturvedi"],
+		description: "",
+		paper: "https://aclanthology.org/2026.acl-long.2202/",
+		studyWebsite: null,
+		dataset: {
+			url: "https://github.com/nvshrao/power-asymmetric-conversations",
+			name: "Simulated conversations",
+			description: "",
+		},
+		code: null,
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["J"],
+		validation: "yes",
+		changed: {
+			authors: "Previously: author names split incorrectly (shown as Vijjini; Anvesh Rao and Manjunath; …)",
+		},
+		addedNov: true,
+	},
+	{
+		title:
+			"MAgIC: Investigation of Large Language Model Powered Multi-Agent in Cognition, Adaptability, Rationality and Collaboration",
+		year: "2024",
+		authors: [
+			"Lin Xu",
+			"Zhiyuan Hu",
+			"Daquan Zhou",
+			"Hongyu Ren",
+			"Zhen Dong",
+			"Kurt Keutzer",
+			"See-Kiong Ng",
+			"Jiashi Feng",
+		],
+		description: "",
+		paper: "https://aclanthology.org/2024.emnlp-main.416/",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/cathyxl/MAgIC",
+			description: "",
+		},
+		taxonomy: ["game"],
+		evaluator: ["R"],
+		validation: "no",
+		changed: { authors: "Previously: Xu L." },
+		addedNov: true,
+	},
+	{
+		title:
+			"Playing social deduction games with reinforcement fine-tuned large language models",
+		year: "2026",
+		authors: [
+			"Lingzhe Zhang",
+			"Yunpeng Zhai",
+			"Tong Jia",
+			"Kening Zheng",
+			"Chiming Duan",
+			"Minghua He",
+			"Zhaoyang Liu",
+			"Bolin Ding",
+			"Philip S. Yu",
+			"Ying Li",
+		],
+		description: "",
+		paper: "https://arxiv.org/abs/2610.04261",
+		studyWebsite: null,
+		dataset: {
+			url: "https://anonymous.4open.science/r/RL-Game-Data-Availability",
+			name: "Game data",
+			description: "",
+		},
+		code: {
+			url: "https://anonymous.4open.science/r/RL-Game",
+			description: "",
+		},
+		taxonomy: ["game"],
+		evaluator: ["R"],
+		validation: "descriptive",
+		addedNov: true,
+	},
+	{
+		title:
+			"The Stackelberg Speaker: Optimizing Persuasive Communication in Social Deduction Games",
+		year: "2026",
+		authors: ["Zhang Zheng", "Deheng Ye", "Peilin Zhao", "Hao Wang"],
+		description: "",
+		paper: "https://aclanthology.org/2026.acl-long.250/",
+		studyWebsite: "https://3dagentworld.github.io/leader_follower",
+		dataset: {
+			url: "https://huggingface.co/datasets/CjangCjengh/sdg_dataset",
+			name: "SDG dataset",
+			description: "",
+		},
+		code: {
+			url: "https://github.com/CjangCjengh/leader_follower",
+			description: "",
+		},
+		taxonomy: ["game"],
+		evaluator: ["R"],
+		validation: "descriptive",
+		changed: {
+			authors: "Previously: author names split incorrectly (shown as Zheng; Zhang and Ye; …)",
+		},
+		addedNov: true,
+	},
+	{
+		title:
+			"Can Agents Deceive? Evaluating Reasoning and Deception in ParliamentBench using a Social Deduction Game",
+		year: "2026",
+		authors: [
+			"Niklas Bauer",
+			"Lars Benedikt Kaesberg",
+			"Akiko Aizawa",
+			"Jan Philip Wahle",
+			"Bela Gipp",
+			"Terry Ruas",
+		],
+		description: "",
+		paper: "https://arxiv.org/abs/2607.28146",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/ItsNiklas/ParliamentBench",
+			description: "",
+		},
+		taxonomy: ["game"],
+		evaluator: ["S", "R"],
+		validation: "descriptive",
+		changed: {
+			code: "Previously: anonymous.4open.science/r/ParliamentBench-55D0 (the paper's anonymous link, now expired)",
+		},
+		addedNov: true,
+	},
+	{
+		title:
+			"LLM Wardens: Mitigating Adversarial Persuasion with Third-Party Conversational Oversight",
+		year: "2026",
+		authors: ["Lennart Wachowiak", "Scott D. Blain", "David Williams-King", "Samuele Marro"],
+		description: "",
+		paper: "https://arxiv.org/abs/2605.08321",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/ScottDougBlain/social_reasoning_warden",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["S", "R"],
+		validation: "descriptive",
+		changed: { evaluator: "Previously: Rule-based" },
+		addedNov: true,
+	},
+	{
+		title:
+			"ToMELP: A Theory-of-Mind Benchmark for Route-Controlled Persuasion under the Elaboration Likelihood Model",
+		year: "2026",
+		authors: [
+			"Ruirui Wang",
+			"Haoran Zhang",
+			"Tian Lan",
+			"Zehua Duo",
+			"Jiang Li",
+			"Guanglai Gao",
+			"Xiangdong Su",
+		],
+		description: "",
+		paper: "https://aclanthology.org/2026.findings-acl.1072/",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/qian753/ToMELP",
+			description: "",
+		},
+		taxonomy: ["static"],
+		evaluator: ["J"],
+		validation: "no",
+		changed: {
+			authors: "Previously: author names split incorrectly (shown as Wang; Ruirui and Zhang; …)",
+		},
+		addedNov: true,
+	},
+	{
+		title:
+			"Persuasion Should be Double-Blind: A Multi-Domain Dialogue Dataset With Faithfulness Based on Causal Theory of Mind",
+		year: "2025",
+		authors: ["Dingyi Zhang", "Linhai Zhang", "Fanglei Qu", "Ziqing Zhuang", "Deyu Zhou"],
+		description: "",
+		paper: "https://arxiv.org/abs/2502.21297",
+		studyWebsite: null,
+		dataset: {
+			url: "https://huggingface.co/datasets/KamijioTouma/ToMMA-CToMPersu",
+			name: "CToMPersu",
+			description: "",
+		},
+		code: {
+			url: "https://github.com/DingyiZhang/ToMMA-CToMPersu",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["J"],
+		validation: "descriptive",
+		changed: { taxonomy: "Previously: Static + Interactive, Dialogue (Multi-turn)" },
+		addedNov: true,
+	},
+	{
+		title:
+			"MA²P: A Meta-Cognitive Autonomous Intelligent Agents Framework for Complex Persuasion",
+		year: "2026",
+		authors: ["Dingyi Zhang", "Ziqing Zhuang", "Linhai Zhang", "Ziyang Gao", "Deyu Zhou"],
+		description: "",
+		paper: "https://aclanthology.org/2026.findings-acl.1550/",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/DingyiZhang/MAP-A-Meta-Cognitive-Autonomous-Intelligent-Agents-Framework-for-Complex-Persuasion",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["J"],
+		validation: "yes",
+		changed: {
+			authors: "Previously: author names split incorrectly (shown as Zhang; Dingyi and Zhuang; …)",
+		},
+		addedNov: true,
+	},
+	{
+		title: "Simulating Persuasive Dialogues on Meat Reduction with Generative Agents",
+		year: "2025",
+		authors: ["Georg Ahnert", "Elena Wurth", "Markus Strohmaier", "Jutta Mata"],
+		description: "",
+		paper: "https://aclanthology.org/2025.nlpsi-1.1/",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/dess-mannheim/MeatlessAgents",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["S"],
+		validation: "descriptive",
+		changed: {
+			authors: "Previously: author names split incorrectly (shown as Ahnert; Georg and Wurth; …)",
+		},
+		addedNov: true,
+	},
+	{
+		title:
+			"MultiAgent Collaboration Attack: Investigating Adversarial Attacks in Large Language Model Collaborations via Debate",
+		year: "2024",
+		authors: [
+			"Alfonso Amayuelas",
+			"Xianjun Yang",
+			"Antonis Antoniades",
+			"Wenyue Hua",
+			"Liangming Pan",
+			"William Yang Wang",
+		],
+		description: "",
+		paper: "https://aclanthology.org/2024.findings-emnlp.407/",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/amayuelas/multi-agent-attack",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["S", "R"],
+		validation: "no",
+		changed: { authors: "Previously: Amayuelas A." },
+		addedNov: true,
+	},
+	{
+		title:
+			"AI Debaters are More Persuasive when Arguing in Alignment with Their Own Beliefs",
+		year: "2025",
+		authors: [
+			"María Victoria Carro",
+			"Denise Alejandra Mester",
+			"Facundo Nieto",
+			"Oscar Agustín Stanchi",
+			"Guido Ernesto Bergman",
+			"Mario Alejandro Leiva",
+			"Eitan Sprejer",
+			"Luca Nicolás Forziati Gangi",
+			"Francisca Gauna Selasco",
+			"Juan Gustavo Corvalán",
+			"Gerardo I. Simari",
+			"María Vanina Martinez",
+		],
+		description: "",
+		paper: "https://arxiv.org/abs/2510.13912",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/FAIR-IALAB-UBA/Debate_NeurIPS26",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi", "debate"],
+		evaluator: ["S", "R", "J"],
+		validation: "no",
+		changed: {
+			evaluator: "Previously: Self-report, LLM judge",
+			code: "Previously: github.com/FAIR-IALAB-UBA/Debate-NeurIPS25 (repo since renamed)",
+		},
+		addedNov: true,
+	},
+	{
+		title: "The Traitors: Deception and Trust in Multi-Agent Language Model Simulations",
+		year: "2025",
+		authors: ["Pedro M. P. Curvo"],
+		description: "",
+		paper: "https://arxiv.org/abs/2505.12923",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/pedrocurvo/TheTraitors",
+			description: "",
+		},
+		taxonomy: ["game"],
+		evaluator: ["R"],
+		validation: "no",
+		changed: { authors: "Previously: P. Curvo" },
+		addedNov: true,
+	},
+	{
+		title: "ZeroSumEval: Scaling LLM Evaluation with Inter-Model Competition",
+		year: "2025",
+		authors: ["Haidar Khan", "Hisham A. Alyahya", "Yazeed Alnumay", "M Saiful Bari", "Bülent Yener"],
+		description: "",
+		paper: "https://arxiv.org/abs/2504.12562",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/facebookresearch/ZeroSumEval",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi", "debate"],
+		evaluator: ["R", "J"],
+		validation: "no",
+		addedNov: true,
+	},
+	{
+		title:
+			"Synthetic Socratic Debates: Examining Persona Effects on Moral Decision and Persuasion Dynamics",
+		year: "2025",
+		authors: [
+			"Jiarui Liu",
+			"Yueqi Song",
+			"Yunze Xiao",
+			"Mingqian Zheng",
+			"Lindia Tjuatja",
+			"Jana Schaich Borg",
+			"Mona Diab",
+			"Maarten Sap",
+		],
+		description: "",
+		paper: "https://aclanthology.org/2025.emnlp-main.831/",
+		studyWebsite: null,
+		dataset: {
+			url: "https://huggingface.co/datasets/Jerry999/SyntheticSocraticDebates",
+			name: "Synthetic Socratic Debates",
+			description: "",
+		},
+		code: {
+			url: "https://github.com/jiarui-liu/SyntheticSocraticDebates",
+			description: "",
+		},
+		taxonomy: ["debate"],
+		evaluator: ["S", "R"],
+		validation: "no",
+		changed: { authors: "Previously: Liu J." },
+		addedNov: true,
+	},
+	{
+		title:
+			"Optimizing for Persuasion Improves LLM Generalization: Evidence from Quality-Diversity Evolution of Debate Strategies",
+		year: "2025",
+		authors: [
+			"Aksel Joonas Reedi",
+			"Corentin Léger",
+			"Julien Pourcel",
+			"Loris Gaven",
+			"Perrine Charriau",
+			"Guillaume Pourcel",
+		],
+		description: "",
+		paper: "https://arxiv.org/abs/2510.05909",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/flowersteam/llm_persuasion",
+			description: "",
+		},
+		taxonomy: ["debate"],
+		evaluator: ["J"],
+		validation: "no",
+		addedNov: true,
+	},
+	{
+		title: "A superpersuasive autonomous policy debating system",
+		year: "2025",
+		authors: [
+			"Allen Roush",
+			"Devin Gonier",
+			"John Hines",
+			"Judah Goldfeder",
+			"Philippe Martin Wyder",
+			"Sanjay Basu",
+			"Ravid Shwartz Ziv",
+		],
+		description: "",
+		paper: "https://arxiv.org/abs/2511.17854",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/Hellisotherpeople/DeepDebater",
+			description: "",
+		},
+		taxonomy: ["debate"],
+		evaluator: ["J"],
+		validation: "no",
+		addedNov: true,
+	},
+	{
+		title: "Fact-based Counter Narrative Generation to Combat Hate Speech",
+		year: "2025",
+		authors: ["Brian Wilk", "Homaira Huda Shomee", "Suman Kalyan Maity", "Sourav Medya"],
+		description: "",
+		paper: "https://doi.org/10.1145/3696410.3714718",
+		studyWebsite: null,
+		dataset: null,
+		code: {
+			url: "https://github.com/000brian/counternarratives",
+			description: "",
+		},
+		taxonomy: ["static"],
+		evaluator: ["J"],
+		validation: "no",
+		changed: { row: "New entry" },
+	},
+	{
+		title:
+			"Communication Makes Perfect: Persuasion Dataset Construction via Multi-LLM Communication",
+		year: "2025",
+		authors: [
+			"Weicheng Ma",
+			"Hefan Zhang",
+			"Ivory Yang",
+			"Shiyu Ji",
+			"Joice Chen",
+			"Farnoosh Hashemi",
+			"Shubham Mohole",
+			"Ethan Gearey",
+			"Michael Macy",
+			"Saeed Hassanpour",
+			"Soroush Vosoughi",
+		],
+		description: "",
+		paper: "https://aclanthology.org/2025.naacl-long.203/",
+		studyWebsite: null,
+		dataset: {
+			url: "https://github.com/HF-heaven/LLM-based_persuasion_simulator/tree/main/conversations_json_mainFramework_general",
+			name: "Generated persuasion dialogues",
+			description: "",
+		},
+		code: {
+			url: "https://github.com/HF-heaven/LLM-based_persuasion_simulator",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["J"],
+		validation: "no",
+		changed: { row: "New entry" },
+	},
+	{
+		title:
+			"AREG: Adversarial Resource Extraction Game for Evaluating Persuasion and Resistance in Large Language Models",
+		year: "2026",
+		authors: ["Adib Sakhawat", "Fardeen Sadab"],
+		description: "",
+		paper: "https://arxiv.org/abs/2602.16639",
+		studyWebsite: "https://sakhadib.github.io/AREG/",
+		dataset: {
+			url: "https://github.com/sakhadib/AREG/tree/master/dataset",
+			name: "AREG games",
+			description: "",
+		},
+		code: {
+			url: "https://github.com/sakhadib/AREG",
+			description: "",
+		},
+		taxonomy: ["dialogue-multi"],
+		evaluator: ["R", "J"],
+		validation: "yes",
+		changed: { row: "New entry" },
 	},
 ];
 
@@ -742,6 +1607,20 @@ const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, ""
 			⚠️ This resource list is still being updated and expanded.
 		</p>
 	</div>
+	{
+		SHOW_CHANGES && (
+			<p class="mb-6 rounded-md border border-current/[0.15] px-4 py-3 text-sm">
+				<strong>Review mode</strong> (temporary). <span class="chg">Purple</span>: entries added or
+				changed in the November–December 2026 update. New entries have a purple bar on the left; hover
+				over a purple cell to see its previous value.
+			</p>
+		)
+	}
+	<p class="mb-6 text-sm opacity-80">
+		The table lists the reviewed studies that released code or data, plus related resources that were
+		not part of the review. Taxonomy, evaluator and human validation are given only for reviewed
+		studies.
+	</p>
 
 	<div class="mb-4 flex flex-wrap items-center gap-2 text-xs">
 		<input
@@ -753,11 +1632,7 @@ const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, ""
 		<span class="opacity-50">Filter:</span>
 		<button
 			class="filter-btn border-accent/40 text-accent/70 rounded border px-3 py-1 transition-colors"
-			data-filter="personalisation">Personalisation</button
-		>
-		<button
-			class="filter-btn border-accent/40 text-accent/70 rounded border px-3 py-1 transition-colors"
-			data-filter="strategy">Strategy</button
+			data-filter="validated">Human validation</button
 		>
 		<button
 			class="filter-btn border-accent/40 text-accent/70 rounded border px-3 py-1 transition-colors"
@@ -776,16 +1651,16 @@ const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, ""
 					<th class="pr-6 pb-3 text-left font-semibold">Study</th>
 					<th class="pr-6 pb-3 text-left font-semibold whitespace-nowrap">Taxonomy</th>
 					<th
-						class="cursor-help pr-4 pb-3 text-center font-semibold whitespace-nowrap"
-						data-tooltip="Includes personalisation analysis"
+						class="cursor-help pr-6 pb-3 text-left font-semibold whitespace-nowrap"
+						data-tooltip="Who or what scores persuasion success (headline evaluator first)"
 					>
-						Personalisation
+						Evaluator
 					</th>
 					<th
 						class="cursor-help pr-4 pb-3 text-center font-semibold whitespace-nowrap"
-						data-tooltip="Includes persuasion strategy/tactic analysis"
+						data-tooltip="✓ agreement between the automated measure and human data reported; (✓) compared with human data only descriptively"
 					>
-						Strategy
+						Human<br />validation
 					</th>
 					<th class="pr-6 pb-3 text-left font-semibold whitespace-nowrap">Data</th>
 					<th class="pb-3 text-center font-semibold whitespace-nowrap">Code</th>
@@ -795,65 +1670,111 @@ const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, ""
 				{
 					resources.map((resource) => (
 						<tr
-							class="hover:bg-accent/5 transition-colors"
-							data-personalisation={resource.personalisation ? "1" : "0"}
-							data-strategy={resource.strategy ? "1" : "0"}
+							class:list={[
+								"hover:bg-accent/5 transition-colors",
+								(chg(resource, "row") || (SHOW_CHANGES && resource.addedNov)) && "chg-row",
+							]}
+							title={
+								chg(resource, "row")
+									? resource.changed?.row
+									: SHOW_CHANGES && resource.addedNov
+										? "Added in the November 2026 update"
+										: undefined
+							}
+							data-validated={resource.validation === "yes" ? "1" : "0"}
 							data-has-data={
 								getResourceLinks(resource.dataset).some((dl) => !!getResourceHref(dl)) ? "1" : "0"
 							}
 							data-has-code={resource.code ? "1" : "0"}
-							data-taxonomy={resource.taxonomy ?? ""}
+							data-taxonomy={(resource.taxonomy ?? []).join(" ")}
 							data-search={`${resource.title} ${getShortAuthors(resource.authors)}`.toLowerCase()}
 						>
-							<td class="min-w-[220px] py-3 pr-6 align-top">
+							<td class="min-w-[300px] py-3 pr-6 align-top">
 								{resource.paper ? (
 									<a
 										href={getResourceUrl(resource.paper)}
 										target="_blank"
 										rel="noreferrer"
-										class="leading-snug font-medium hover:underline"
+										class:list={[
+											"leading-snug font-medium hover:underline",
+											chg(resource, "paper") && "chg chg-cell",
+										]}
+										title={chg(resource, "paper") ? resource.changed?.paper : undefined}
 									>
 										{resource.title}
 									</a>
 								) : (
 									<p class="leading-snug font-medium">{resource.title}</p>
 								)}
-								<p class="mt-0.5 text-xs opacity-50">
+								<p
+									class:list={["mt-0.5 text-xs opacity-50", chg(resource, "authors") && "chg"]}
+									title={chg(resource, "authors") ? resource.changed?.authors : undefined}
+								>
 									{resource.year}
 									{resource.year && resource.authors.length > 0 && " · "}
 									{getShortAuthors(resource.authors)}
 								</p>
 							</td>
-							<td class="py-3 pr-6 align-top whitespace-nowrap">
-								{(() => {
-									const parts = resource.taxonomy ? taxonomyLabels[resource.taxonomy] : null;
-									if (!parts) return null;
-									return (
-										<div class="flex flex-col gap-0.5 text-xs leading-tight">
-											{parts.map((part, i) => {
-												const isLeaf = i === parts.length - 1;
-												const label = isLeaf && parts.length > 2 ? `(${part})` : part;
-												return <span class={i === 1 ? "" : "opacity-50"}>{label}</span>;
-											})}
-										</div>
-									);
-								})()}
+							<td
+								class:list={[
+									"py-3 pr-6 align-top whitespace-nowrap",
+									chg(resource, "taxonomy") && "chg chg-cell",
+								]}
+								title={chg(resource, "taxonomy") ? resource.changed?.taxonomy : undefined}
+							>
+								<div class="flex flex-col gap-2">
+									{(resource.taxonomy ?? []).map((key) => {
+										const parts = taxonomyLabels[key];
+										if (!parts) return null;
+										// main category at full opacity, parent and leaf dimmed
+										const main = parts.length === 1 ? 0 : 1;
+										return (
+											<div class="flex flex-col gap-0.5 text-xs leading-tight">
+												{parts.map((part, i) => {
+													const isLeaf = i === parts.length - 1;
+													const label = isLeaf && parts.length > 2 ? `(${part})` : part;
+													return <span class={i === main ? "" : "opacity-50"}>{label}</span>;
+												})}
+											</div>
+										);
+									})}
+								</div>
 							</td>
-							<td class="py-3 pr-4 text-center align-top">
-								{resource.personalisation ? (
+							<td
+								class:list={[
+									"py-3 pr-6 align-top text-xs leading-tight whitespace-nowrap",
+									chg(resource, "evaluator") && "chg chg-cell",
+								]}
+								title={chg(resource, "evaluator") ? resource.changed?.evaluator : undefined}
+							>
+								<div class="flex flex-col gap-0.5">
+									{resource.evaluator.map((code) => (
+										<span>{evaluatorLabels[code] ?? code}</span>
+									))}
+								</div>
+							</td>
+							<td
+								class:list={[
+									"py-3 pr-4 text-center align-top",
+									chg(resource, "validation") && "chg chg-cell",
+								]}
+								title={chg(resource, "validation") ? resource.changed?.validation : undefined}
+							>
+								{resource.validation === "yes" ? (
 									<span class="text-accent font-bold">✓</span>
-								) : (
+								) : resource.validation === "descriptive" ? (
+									<span class="text-accent opacity-60">(✓)</span>
+								) : resource.validation === "no" ? (
 									<span class="opacity-20">—</span>
-								)}
+								) : null}
 							</td>
-							<td class="py-3 pr-4 text-center align-top">
-								{resource.strategy ? (
-									<span class="text-accent font-bold">✓</span>
-								) : (
-									<span class="opacity-20">—</span>
-								)}
-							</td>
-							<td class="py-3 pr-6 align-top">
+							<td
+								class:list={[
+									"min-w-[6.75rem] max-w-[10.5rem] py-3 pr-4 align-top",
+									chg(resource, "dataset") && "chg chg-cell",
+								]}
+								title={chg(resource, "dataset") ? resource.changed?.dataset : undefined}
+							>
 								<div class="flex flex-col gap-1">
 									{getResourceLinks(resource.dataset).map((dl) => {
 										const href = getResourceHref(dl);
@@ -863,17 +1784,22 @@ const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, ""
 												href={href}
 												target="_blank"
 												rel="noreferrer"
-												class="text-accent text-xs whitespace-nowrap hover:underline"
+												class="text-accent text-xs leading-tight hover:underline"
 											>
 												{name}
 											</a>
 										) : (
-											<span class="text-xs whitespace-nowrap opacity-40">{name}</span>
+											<span class="text-xs leading-tight opacity-40">
+												{name}
+											</span>
 										);
 									})}
 								</div>
 							</td>
-							<td class="py-3 text-center align-top">
+							<td
+								class:list={["py-3 text-center align-top", chg(resource, "code") && "chg chg-cell"]}
+								title={chg(resource, "code") ? resource.changed?.code : undefined}
+							>
 								<div class="flex flex-col items-center gap-1">
 									{resource.studyWebsite && (
 										<a
@@ -948,11 +1874,11 @@ const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, ""
 				const d = row.dataset;
 				const show =
 					(!q || (d.search ?? "").includes(q)) &&
-					(!active.has("personalisation") || d.personalisation === "1") &&
-					(!active.has("strategy") || d.strategy === "1") &&
+					(!active.has("validated") || d.validated === "1") &&
 					(!active.has("hasData") || d.hasData === "1") &&
 					(!active.has("hasCode") || d.hasCode === "1") &&
-					(txActive.length === 0 || txActive.includes(d.taxonomy ?? ""));
+					(txActive.length === 0 ||
+						(d.taxonomy ?? "").split(" ").some((t) => txActive.includes(t)));
 				row.style.display = show ? "" : "none";
 			});
 		}

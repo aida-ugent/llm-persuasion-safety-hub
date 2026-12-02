@@ -82,3 +82,24 @@
 	--tw-prose-quotes: var(--color-quote);
 	--tw-prose-th-borders: #666;
 }
+
+/* TEMPORARY review markers for the Dec 2026 update (class "chg"); remove after review */
+:root {
+	--color-chg: #9333ea;
+}
+[data-theme="dark"] {
+	--color-chg: #c084fc;
+}
+.chg,
+.chg *,
+tr.chg-row > td:first-child,
+tr.chg-row > td:first-child * {
+	color: var(--color-chg) !important;
+	opacity: 1 !important;
+}
+.chg-cell {
+	background-color: rgb(147 51 234 / 0.1);
+}
+tr.chg-row {
+	box-shadow: inset 3px 0 0 var(--color-chg);
+}

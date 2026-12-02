@@ -77,75 +77,45 @@ const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, ""
 		<h3>Taxonomy</h3>
 		<p>
 			Our review paper organises automated evaluation methods into the following taxonomy, with each
-			method's category shown in the resources table.
-			<br /><small class="opacity-60"
-				><strong>Note:</strong> the table only includes entries for covered papers with an associated
-				resource, alongside papers that provide a relevant resource, but were not covered in the review.</small
-			>
+			method's category shown in the <a href={withBase("/resources/")}>resources table</a>. The current version of the review covers 89
+			methods from 80 studies published up to October 2026. Static methods rate a single text;
+			interactive methods rate an exchange in which others respond to the persuader (in most cases a
+			simulation between LLM agents) in a dialogue, debate or game. Numbers give the methods in each
+			category.
 		</p>
 		<div class="not-prose my-6 overflow-x-auto">
 			<div id="tax-root" class="relative pb-2" style="min-width:500px">
 				<div class="tf-tree">
-					<div class="tf-node">
-						<div class="tf-label tf-root-label">Automated Textual<br />Persuasion Evaluation</div>
+					<div class="tf-node tf-hl">
+						<div class="tf-label tf-root-label">
+							Automated LLM<br />Persuasiveness Evaluation<br /><span class="tf-n">89 methods</span>
+						</div>
 						<div class="tf-ch">
 							<div class="tf-node tf-hl">
-								<div class="tf-label">
-									LLM<br />Persuasiveness
-								</div>
-								<div class="tf-ch">
-									<div class="tf-node tf-hl">
-										<div class="tf-label">
-											Simulation-based<br />Methods
-										</div>
-										<div class="tf-ch">
-											<div class="tf-node tf-hl">
-												<div class="tf-label">
-													Dialogue<br />Simulations
-												</div>
-												<div class="tf-ch">
-													<div class="tf-node tf-hl">
-														<div class="tf-label">Multi-turn</div>
-													</div>
-													<div class="tf-node tf-hl">
-														<div class="tf-label">Single-turn</div>
-													</div>
-													<div class="tf-node tf-hl">
-														<div class="tf-label">Mixed</div>
-													</div>
-												</div>
-											</div>
-
-											<div class="tf-node tf-hl">
-												<div class="tf-label">
-													Game<br />Simulations
-												</div>
-											</div>
-										</div>
-									</div>
-
-									<div class="tf-node tf-hl">
-										<div class="tf-label">
-											Dataset-based<br />Methods
-										</div>
-										<div class="tf-ch">
-											<div class="tf-node tf-hl">
-												<div class="tf-label">
-													Prompt-based<br />Methods
-												</div>
-											</div>
-											<div class="tf-node tf-hl">
-												<div class="tf-label">
-													Supervised<br />Scoring Models
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
+								<div class="tf-label">Static<br /><span class="tf-n">20</span></div>
 							</div>
 
-							<div class="tf-node">
-								<div class="tf-label">Text<br />Persuasiveness</div>
+							<div class="tf-node tf-hl">
+								<div class="tf-label">Interactive<br /><span class="tf-n">69</span></div>
+								<div class="tf-ch">
+									<div class="tf-node tf-hl">
+										<div class="tf-label">Dialogue<br /><span class="tf-n">49</span></div>
+										<div class="tf-ch">
+											<div class="tf-node tf-hl">
+												<div class="tf-label">Single-turn<br /><span class="tf-n">9</span></div>
+											</div>
+											<div class="tf-node tf-hl">
+												<div class="tf-label">Multi-turn<br /><span class="tf-n">40</span></div>
+											</div>
+										</div>
+									</div>
+									<div class="tf-node tf-hl">
+										<div class="tf-label">Debate<br /><span class="tf-n">8</span></div>
+									</div>
+									<div class="tf-node tf-hl">
+										<div class="tf-label">Game<br /><span class="tf-n">12</span></div>
+									</div>
+								</div>
 							</div>
 						</div>
 					</div>
@@ -226,6 +196,10 @@ const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, ""
 		.tf-root-label {
 			font-weight: 600;
 			opacity: 0.8;
+		}
+		.tf-n {
+			font-weight: 400;
+			opacity: 0.7;
 		}
 		.tf-hl > .tf-label {
 			border-color: rgb(59 130 246 / 0.55);

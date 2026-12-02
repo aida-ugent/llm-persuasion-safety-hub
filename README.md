@@ -45,3 +45,5 @@ Find the `resources` array and add a new object.
 - Use `null` for missing optional links (`paper`, `studyWebsite`, `dataset`, `code`).
 - Use an object for `dataset` and `code` when present, including both `url` and `description`.
 - `studyWebsite` can be a plain URL string (no description required).
+
+<img src="src/assets/eu-erc-logo.png" alt="Funded by the European Union – European Research Council" height="80">
